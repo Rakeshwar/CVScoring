@@ -72,13 +72,28 @@ JOB DESCRIPTION:\n%s\n\nCV:\n%s""" % (job_description[:18000], cv_text[:22000])
     try:
         with urllib.request.urlopen(request, timeout=90) as response:
             data = json.loads(response.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"]
-        result = json.loads(content)
+        message = data["choices"][0]["message"]
+        content = message.get("content") or ""
+        content = content.strip()
+        try:
+            result = json.loads(content)
+        except json.JSONDecodeError:
+            match = re.search(r"\{[\s\S]*\}", content)
+            if not match:
+                preview = json.dumps(message, ensure_ascii=False)[:1500]
+                raise RuntimeError(f"{name} returned no parseable JSON. Response: {preview}")
+            try:
+                result = json.loads(match.group(0))
+            except json.JSONDecodeError as error:
+                raise RuntimeError(f"{name} returned malformed JSON: {content[:1500]}") from error
         score = float(result["score"])
         if not 0 <= score <= 100:
             raise ValueError("score must be between 0 and 100")
         return {"model": name, "score": score, "strengths": result.get("strengths", []),
                 "gaps": result.get("gaps", []), "rationale": result.get("rationale", "")}
+    except urllib.error.HTTPError as error:
+        details = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"{name} evaluation failed: HTTP {error.code}: {details}") from error
     except (urllib.error.URLError, KeyError, TypeError, json.JSONDecodeError, ValueError) as error:
         raise RuntimeError(f"{name} evaluation failed: {error}") from error
 
@@ -95,7 +110,7 @@ def main():
         ("LLM 1", os.getenv("LLM1_ENDPOINT", "https://router.huggingface.co/v1/chat/completions"), os.getenv("LLM1_API_KEY", os.getenv("HF_TOKEN")), os.getenv("LLM1_MODEL", "Qwen/Qwen3-8B"), os.getenv("LLM1_BACKEND", "api")),
         ("LLM 2", os.getenv("LLM2_ENDPOINT", "https://router.huggingface.co/v1/chat/completions"), os.getenv("LLM2_API_KEY", os.getenv("HF_TOKEN")), os.getenv("LLM2_MODEL", "meta-llama/Llama-3.1-8B-Instruct"), os.getenv("LLM2_BACKEND", "api")),
     ]
-    for name, endpoint, key, model in configs:
+    for name, endpoint, key, model, backend in configs:
         if not model or (os.getenv(f"LLM{1 if name == 'LLM 1' else 2}_BACKEND", "api") != "transformers" and not all((endpoint, key))):
             parser.error(f"Configure {name} model; API mode also requires its endpoint and API key")
     job_path = Path(args.job)
