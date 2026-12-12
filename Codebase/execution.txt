@@ -1,17 +1,68 @@
-python main.py --job ./job_description.pdf --cvs ./cvs --output ./rankings.json
+CS[02] CV SORTING - SETUP AND EXECUTION
+======================================
 
-# Hugging Face hosted Inference Providers (models run remotely; no model download):
-export HF_TOKEN="hf_your_token"
-export LLM1_MODEL="Qwen/Qwen3-8B"
-export LLM2_MODEL="meta-llama/Llama-3.1-8B-Instruct"
-python main.py --job ./job_description.pdf --cvs ./cvs --output ./rankings.json
+1. FOLDER AND INPUT FILES
+-------------------------
+Keep main.py in the Codebase folder. Inside that same folder:
 
-# HF_TOKEN needs permission to use Inference Providers. Both model requests use
-# Hugging Face's OpenAI-compatible router endpoint by default. Set LLM1_ENDPOINT
-# and LLM2_ENDPOINT only if using a different OpenAI-compatible provider.
-# Optional per-model settings: LLM1_API_KEY, LLM2_API_KEY, LLM1_BACKEND=api,
-# LLM2_BACKEND=api. Local Transformers inference is still available with BACKEND=transformers.
+- Put one job description file and name it job_description.pdf.
+- Create a folder named cvs.
+- Put all candidate CV files directly inside the cvs folder.
 
-# Supported input formats: .txt, .md, .pdf, .docx
-# PDF extraction dependency: python -m pip install pdfplumber
-# DOCX extraction dependency: python -m pip install python-docx
+Example layout:
+Codebase/
+|-- main.py
+|-- execution.txt
+|-- job_description.pdf
+|-- cvs/
+    |-- candidate_01.pdf
+    |-- candidate_02.docx
+    |-- candidate_03.txt
+
+Supported job description and CV formats: PDF (.pdf), Word (.docx), and
+plain text/Markdown (.txt, .md, .text). The program ranks document files;
+CSV spreadsheet files (.csv) are not supported as CV inputs.
+
+2. INSTALL DOCUMENT READING PACKAGES
+------------------------------------
+From Terminal, install the readers used for PDF and DOCX files:
+
+python3 -m pip install pdfplumber python-docx
+
+3. SET UP HUGGING FACE HOSTED INFERENCE
+--------------------------------------
+Create a Hugging Face access token with permission to use Inference Providers.
+The models run remotely, so model weights are not downloaded to your computer.
+In Terminal, set the token for this Terminal session (replace the example):
+
+export HF_TOKEN='hf_your_token_here'
+
+Do not put a real token in this file or submit it with your project.
+The default model names are Qwen/Qwen3-8B and
+meta-llama/Llama-3.1-8B-Instruct. You can choose other models served by
+Hugging Face Inference Providers by setting LLM1_MODEL and LLM2_MODEL.
+
+4. RUN THE PROGRAM
+------------------
+In Terminal, change to the Codebase folder. Quote the path because the folder
+name contains square brackets:
+
+cd '/Users/rakeshwarverma/Downloads/Capstone_Project-CS[02]/Codebase'
+python3 main.py
+
+The program reads ./job_description.pdf and supported CV documents in ./cvs/.
+It evaluates each CV with both configured models, averages their scores, and
+prints the ranked list and model rationales in Terminal.
+
+To also save results as JSON:
+
+python3 main.py --output ./rankings.json
+
+5. OPTIONAL: USE DIFFERENT INPUT LOCATIONS
+------------------------------------------
+You can use different filenames or folders by passing their paths:
+
+python3 main.py --job ./role.pdf --cvs ./applicants --output ./rankings.json
+
+The paths are interpreted relative to the current Terminal folder unless
+you provide full paths. Each CV file must be directly inside the CV folder.

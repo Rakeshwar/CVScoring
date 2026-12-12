@@ -86,8 +86,8 @@ JOB DESCRIPTION:\n%s\n\nCV:\n%s""" % (job_description[:18000], cv_text[:22000])
 def main():
     """Load candidate files, collect two model evaluations, and print ranked results."""
     parser = argparse.ArgumentParser(description="Rank CVs against a job description with two LLMs.")
-    parser.add_argument("--job", required=True, help="Path to the job description (.txt, .pdf, or .docx)")
-    parser.add_argument("--cvs", required=True, help="Folder containing candidate CVs")
+    parser.add_argument("--job", default="./job_description.pdf", help="Path to job description (default: ./job_description.pdf)")
+    parser.add_argument("--cvs", default="./cvs", help="Folder containing CVs (default: ./cvs)")
     parser.add_argument("--output", help="Optional JSON output path")
     args = parser.parse_args()
 
