@@ -1,0 +1,17 @@
+python main.py --job ./job_description.pdf --cvs ./cvs --output ./rankings.json
+
+# Hugging Face hosted Inference Providers (models run remotely; no model download):
+export HF_TOKEN="hf_your_token"
+export LLM1_MODEL="Qwen/Qwen3-8B"
+export LLM2_MODEL="meta-llama/Llama-3.1-8B-Instruct"
+python main.py --job ./job_description.pdf --cvs ./cvs --output ./rankings.json
+
+# HF_TOKEN needs permission to use Inference Providers. Both model requests use
+# Hugging Face's OpenAI-compatible router endpoint by default. Set LLM1_ENDPOINT
+# and LLM2_ENDPOINT only if using a different OpenAI-compatible provider.
+# Optional per-model settings: LLM1_API_KEY, LLM2_API_KEY, LLM1_BACKEND=api,
+# LLM2_BACKEND=api. Local Transformers inference is still available with BACKEND=transformers.
+
+# Supported input formats: .txt, .md, .pdf, .docx
+# PDF extraction dependency: python -m pip install pdfplumber
+# DOCX extraction dependency: python -m pip install python-docx
