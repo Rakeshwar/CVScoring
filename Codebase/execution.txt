@@ -66,3 +66,60 @@ python3 main.py --job ./role.pdf --cvs ./applicants --output ./rankings.json
 
 The paths are interpreted relative to the current Terminal folder unless
 you provide full paths. Each CV file must be directly inside the CV folder.
+
+6. ALTERNATIVE GEMINI-ONLY RUNNER (main2.py)
+-------------------------------------------
+This separate program uses Google's native Gemini Python SDK. It does not use
+the Hugging Face token or OpenAI-compatible endpoint. Install its packages:
+
+python3 -m pip install google-genai pdfplumber python-docx
+
+Get a Gemini API key from Google AI Studio, then set it in Terminal:
+
+export GEMINI_API_KEY='your_google_ai_studio_key'
+
+Run with the default input locations:
+
+python3 main2.py --output ./rankings.json
+
+Or provide explicit input locations:
+
+python3 main2.py --job '/path/to/job-description.txt' --cvs '/path/to/cvs' --output '/path/to/rankings.json'
+
+The default Gemini models are gemini-3.8-flash and gemini-3.5-flash-lite.
+Optional model overrides: GEMINI_MODEL1 and GEMINI_MODEL2. Google API billing,
+availability, and usage limits apply to the configured Gemini models.
+
+7. HOSTED GEMINI RUNNER (main3.py)
+-------------------------------------
+This alternative follows the detailed CV Sorting brief without running models
+locally. It parses job requirements, scores each requirement against each CV
+with evidence, combines two model evaluations using priority-weighted scores,
+ranks candidates, and supports optional interactive criteria refinement.
+Gemini models run remotely through Google's Gemini API, matching main2.py.
+
+Install the Gemini SDK and document readers:
+
+python3 -m pip install google-genai pdfplumber python-docx
+
+Create a Gemini API key in Google AI Studio, then set it in Terminal:
+
+export GEMINI_API_KEY='your_google_ai_studio_key'
+
+Run from the Codebase folder:
+
+python3 main3.py --job ./job_description.pdf --cvs ./cvs --output ./rankings.json
+
+To interactively refine criteria and rerank:
+
+python3 main3.py --job ./job_description.pdf --cvs ./cvs --interactive
+
+To keep only candidates whose extracted profiles mention all specified skills:
+
+python3 main3.py --job ./job_description.pdf --cvs ./cvs --require-skill Python --require-skill SQL
+
+The default models are gemini-3.8-flash and gemini-3.5-flash-lite. Override them
+with GEMINI_MODEL1 and GEMINI_MODEL2 if needed. Free-tier quotas and model
+availability. Free-tier prompts and responses may be used by Google to improve
+its products; do not submit CVs containing sensitive personal information
+unless this data handling is acceptable to you.

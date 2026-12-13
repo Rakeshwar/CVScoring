@@ -1,0 +1,97 @@
+CS[02] CV SORTING - main3.py EXECUTION GUIDE
+===========================================
+
+WHAT THIS VERSION DOES
+----------------------
+main3.py uses two hosted Gemini models through Google's Gemini API. It does not
+run or download models locally. It parses job requirements, extracts a
+structured profile from each resume, scores each requirement with supporting
+resume evidence, averages the two model scores, and ranks candidates. It can
+also accept criteria refinements and filter by required skills.
+
+INPUT FOLDER LAYOUT
+-------------------
+Run main3.py from the Codebase folder. Put the job description in that folder
+as job_description.pdf, then create a cvs folder and put each candidate resume
+directly inside it.
+
+Codebase/
+|-- main3.py
+|-- execution_main3.txt
+|-- job_description.pdf
+|-- cvs/
+    |-- candidate_01.pdf
+    |-- candidate_02.docx
+    |-- candidate_03.txt
+
+Supported job description and resume file formats:
+- PDF (.pdf)
+- Microsoft Word (.docx)
+- Plain text or Markdown (.txt, .md, .text)
+
+CSV spreadsheets are not supported as resume files. Use one resume document
+per file. Files must be directly inside the cvs folder (not in subfolders).
+
+INSTALL REQUIRED PYTHON PACKAGES
+--------------------------------
+From Terminal, run:
+
+python3 -m pip install google-genai pdfplumber python-docx
+
+Set up the Gemini API key
+-------------------------
+Create an API key in Google AI Studio. In Terminal, set the key for this
+Terminal session (replace the example value with your own key):
+
+export GEMINI_API_KEY='your_google_ai_studio_key'
+
+Do not write the real key in this file or submit it with the project.
+
+RUN FROM THE DEFAULT INPUT LOCATIONS
+------------------------------------
+Change to the Codebase directory. The quotes are needed because the folder
+name contains square brackets:
+
+cd '/Users/rakeshwarverma/Downloads/Capstone_Project-CS[02]/Codebase'
+python3 main3.py
+
+By default, the program reads ./job_description.pdf and CVs in ./cvs/ and
+writes the ranked results to ./rankings.json. The ranking and evidence are
+also printed in Terminal.
+
+CHOOSE GEMINI MODELS
+-------------------
+The defaults are gemini-3.8-flash and gemini-3.5-flash-lite. To override them for
+the current Terminal session, set the model IDs before running:
+
+export GEMINI_MODEL1='gemini-3.8-flash'
+export GEMINI_MODEL2='gemini-3.5-flash-lite'
+
+The models must be available to your Gemini API project. Availability,
+quotas, and free-tier limits can vary. These are the same model defaults as main2.py.
+
+USE DIFFERENT FILES OR FOLDERS
+------------------------------
+Pass custom input paths with --job and --cvs:
+
+python3 main3.py \
+  --job '/Users/rakeshwarverma/Downloads/JD.txt' \
+  --cvs '/Users/rakeshwarverma/Downloads/cvs' \
+  --output '/Users/rakeshwarverma/Downloads/rankings.json'
+
+INTERACTIVE CRITERIA REFINEMENT
+------------------------------
+To review and refine the job criteria, then rerun ranking with the revised
+criteria, use --interactive:
+
+python3 main3.py --interactive
+
+At the prompt, type an additional or clarified job criterion. Press Enter on
+an empty line to finish.
+
+FILTER BY REQUIRED SKILLS
+-------------------------
+Use --require-skill once for each skill. Only candidates whose extracted
+resume profile mentions every specified skill will remain in the ranking:
+
+python3 main3.py --require-skill Python --require-skill SQL

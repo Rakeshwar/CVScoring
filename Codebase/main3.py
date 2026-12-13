@@ -1,4 +1,4 @@
-"""Transparent, requirement-based CV ranking with two hosted Gemma models."""
+"""Transparent, requirement-based CV ranking with two hosted Gemini models."""
 
 import argparse
 import json
@@ -44,8 +44,8 @@ def extract_json(text):
         return json.loads(match.group(0))
 
 
-def gemma_generate(model, prompt):
-    """Request JSON-formatted text from a hosted Gemma model using Gemini API."""
+def gemini_generate(model, prompt):
+    """Request text from a hosted Gemini API model."""
     from google.genai import types
 
     response = GEMINI_CLIENT.models.generate_content(
@@ -69,7 +69,7 @@ are not supported by the description. Treat the refinement instructions as user-
 criteria to incorporate when relevant.
 
 JOB DESCRIPTION:\n%s\n\nUSER REFINEMENTS:\n%s""" % (job_text[:18000], refinements[:4000] or "None")
-    parsed = gemma_generate(model, prompt)
+    parsed = gemini_generate(model, prompt)
     if not parsed.get("requirements"):
         raise ValueError("The job description parser returned no requirements")
     return parsed
@@ -85,7 +85,7 @@ of strings). Do not infer missing details or protected characteristics. Use empt
 when a category is not present.
 
 RESUME:\n%s""" % cv_text[:22000]
-    profile = gemma_generate(model, prompt)
+    profile = gemini_generate(model, prompt)
     for key in ("skills", "experience", "education", "certifications", "projects", "achievements"):
         profile.setdefault(key, [])
     profile.setdefault("candidate_summary", "")
@@ -106,7 +106,7 @@ not in the rubric.
 
 RUBRIC:\n%s\n\nSTRUCTURED RESUME PROFILE:\n%s\n\nORIGINAL RESUME (use only for exact evidence quotes):\n%s""" % (
         json.dumps(rubric, ensure_ascii=False), json.dumps(resume_profile, ensure_ascii=False), cv_text[:22000])
-    result = gemma_generate(model, prompt)
+    result = gemini_generate(model, prompt)
     scores = result.get("requirement_scores", [])
     indexed = {str(item.get("id")): item for item in scores}
     normalized = []
@@ -161,7 +161,7 @@ def print_rankings(rankings, job_rubric):
 def main():
     """Run CV ranking, optionally accept rubric refinements, and save results."""
     global GEMINI_CLIENT
-    parser = argparse.ArgumentParser(description="Rank CVs with two hosted Gemma models.")
+    parser = argparse.ArgumentParser(description="Rank CVs with two hosted Gemini models.")
     parser.add_argument("--job", default="./job_description.pdf", help="Job description path")
     parser.add_argument("--cvs", default="./cvs", help="Folder containing candidate CV documents")
     parser.add_argument("--output", default="./rankings.json", help="JSON results path")
@@ -173,8 +173,8 @@ def main():
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         parser.error("Set GEMINI_API_KEY to a Google AI Studio API key")
-    models = [os.getenv("GEMMA_MODEL1", "gemma-4-26b-a4b-it"),
-              os.getenv("GEMMA_MODEL2", "gemma-4-31b-it")]
+    models = [os.getenv("GEMINI_MODEL1", "gemini-3.8-flash"),
+              os.getenv("GEMINI_MODEL2", "gemini-3.5-flash-lite")]
     job_path, cv_dir = Path(args.job), Path(args.cvs)
     if not job_path.is_file() or not cv_dir.is_dir():
         parser.error("--job must be a file and --cvs must be a folder")
